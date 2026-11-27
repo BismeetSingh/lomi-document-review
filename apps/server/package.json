@@ -1,0 +1,1 @@
+{"name":"server","private":true,"type":"module","scripts":{"build":"tsc","lint":"tsc --noEmit","test":"node --experimental-strip-types --test src/*.test.ts"},"dependencies":{"bullmq":"5.61.0","express":"5.1.0","multer":"2.0.2","pg":"8.16.3"},"devDependencies":{"@types/express":"5.0.3","@types/multer":"2.0.0","@types/node":"24.7.0","@types/pg":"8.15.5","typescript":"5.9.3"}}

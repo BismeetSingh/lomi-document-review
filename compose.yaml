@@ -1,0 +1,56 @@
+services:
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+    image: lomi-assignment-server
+    environment:
+      DATABASE_URL: postgres://lomi:lomi@postgres:5432/lomi
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["node", "apps/server/dist/migrate.js"]
+  api:
+    image: lomi-assignment-server
+    pull_policy: never
+    environment:
+      DATABASE_URL: postgres://lomi:lomi@postgres:5432/lomi
+      HOST: 0.0.0.0
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    command: ["node", "apps/server/dist/server.js"]
+  worker:
+    image: lomi-assignment-server
+    pull_policy: never
+    environment:
+      DATABASE_URL: postgres://lomi:lomi@postgres:5432/lomi
+      REDIS_URL: redis://redis:6379
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_started
+    command: ["node", "apps/server/dist/worker.js"]
+  redis:
+    image: redis:7
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: lomi
+      POSTGRES_PASSWORD: lomi
+      POSTGRES_DB: lomi
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lomi -d lomi"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  postgres-data:

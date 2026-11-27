@@ -1,0 +1,1 @@
+{"name":"web","private":true,"type":"module","scripts":{"build":"vite build","lint":"node --check vite.config.js"},"dependencies":{"react":"19.1.1","react-dom":"19.1.1"},"devDependencies":{"vite":"7.1.7"}}
